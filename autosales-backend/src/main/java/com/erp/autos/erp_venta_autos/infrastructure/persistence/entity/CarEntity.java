@@ -1,11 +1,11 @@
 package com.erp.autos.erp_venta_autos.infrastructure.persistence.entity;
 
 import com.erp.autos.erp_venta_autos.domain.enums.CarStatus;
-import com.erp.autos.erp_venta_autos.domain.enums.LeadStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "cars")
@@ -43,7 +43,7 @@ public class CarEntity {
     @JoinColumn(name = "brand_id", nullable = false)
     private BrandEntity brand;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 500)
     private String image;
 
     // Relacion con location
@@ -54,5 +54,32 @@ public class CarEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 50)
     private CarStatus status;
+
+    @Column(name = "soat_number", length = 100)
+    private String soatNumber;
+
+    @Column(name = "soat_expiry_date")
+    private LocalDate soatExpiryDate;
+
+    @Column(name = "technical_review_number", length = 100)
+    private String technicalReviewNumber;
+
+    @Column(name = "technical_review_expiry_date")
+    private LocalDate technicalReviewExpiryDate;
+
+    @Column(name = "prep_cleaned", nullable = false)
+    private Boolean prepCleaned = false;
+
+    @Column(name = "prep_photos_ready", nullable = false)
+    private Boolean prepPhotosReady = false;
+
+    @Column(name = "prep_inspected", nullable = false)
+    private Boolean prepInspected = false;
+
+    @Column(name = "prep_accessories_checked", nullable = false)
+    private Boolean prepAccessoriesChecked = false;
+
+    @Column(name = "prep_ready_for_sale", nullable = false)
+    private Boolean prepReadyForSale = false;
 }
 

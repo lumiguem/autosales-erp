@@ -1,7 +1,7 @@
 import React from 'react';
-import { Car, LayoutDashboard, Building2, Settings, LogOut, DollarSign } from 'lucide-react';
+import { Car, LayoutDashboard, Building2, Settings, LogOut, DollarSign, UserRoundSearch } from 'lucide-react';
 
-type ViewType = 'dashboard' | 'inventory' | 'sales' | 'branches' | 'settings';
+type ViewType = 'dashboard' | 'inventory' | 'sales' | 'leads' | 'lead-detail' | 'branches' | 'settings';
 
 interface SidebarProps {
     currentView: ViewType;
@@ -42,7 +42,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, setCurrentView, o
                     <DollarSign size={20} className="mr-3" />
                     <span className="font-medium">Ventas</span>
                 </button>
-
+                <button
+                    onClick={() => setCurrentView('leads')}
+                    className={`w-full flex items-center px-4 py-3 rounded-lg transition ${
+                        currentView === 'leads' || currentView === 'lead-detail'
+                            ? 'bg-blue-600/10 text-blue-400'
+                            : 'hover:bg-slate-800'
+                    }`}
+                >
+                    <UserRoundSearch size={20} className="mr-3" />
+                    <span className="font-medium">Leads</span>
+                </button>
                 <button
                     onClick={() => setCurrentView('branches')}
                     className={`w-full flex items-center px-4 py-3 rounded-lg transition ${currentView === 'branches' ? 'bg-blue-600/10 text-blue-400' : 'hover:bg-slate-800'}`}

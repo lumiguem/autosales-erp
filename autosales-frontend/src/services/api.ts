@@ -28,6 +28,10 @@ export async function apiFetch<T>(
         throw new Error(`API error: ${res.status}`);
     }
 
+    if (res.status === 204) {
+        return null as T;
+    }
+
     const json = await res.json();
 
     // La API debe devolver { data: ... }

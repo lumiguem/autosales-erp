@@ -13,11 +13,13 @@ public interface SaleMapper {
     @Mapping(source = "car.id", target = "carId")
     @Mapping(source = "customer.id", target = "customerId")
     @Mapping(source = "usuario.id", target = "usuarioId")
+    @Mapping(source = "quote.id", target = "quoteId")
     Sale toModel(SaleEntity entity);
 
     @Mapping(source = "carId", target = "car.id")
     @Mapping(source = "customerId", target = "customer.id")
     @Mapping(source = "usuarioId", target = "usuario.id")
+    @Mapping(source = "quoteId", target = "quote.id")
     SaleEntity toEntity(Sale model);
 
     List<Sale> toModelList(List<SaleEntity> entities);

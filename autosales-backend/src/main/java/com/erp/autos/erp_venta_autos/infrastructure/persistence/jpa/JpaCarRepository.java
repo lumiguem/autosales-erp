@@ -26,7 +26,16 @@ public interface JpaCarRepository extends JpaRepository<CarEntity, Integer> {
             c.image,
             l.id,
             l.sede,
-            c.status
+            c.status,
+            c.soatNumber,
+            c.soatExpiryDate,
+            c.technicalReviewNumber,
+            c.technicalReviewExpiryDate,
+            c.prepCleaned,
+            c.prepPhotosReady,
+            c.prepInspected,
+            c.prepAccessoriesChecked,
+            c.prepReadyForSale
         )
         FROM CarEntity c
         JOIN c.brand b
@@ -49,7 +58,16 @@ public interface JpaCarRepository extends JpaRepository<CarEntity, Integer> {
             c.image,
             l.id,
             l.sede,
-            c.status
+            c.status,
+            c.soatNumber,
+            c.soatExpiryDate,
+            c.technicalReviewNumber,
+            c.technicalReviewExpiryDate,
+            c.prepCleaned,
+            c.prepPhotosReady,
+            c.prepInspected,
+            c.prepAccessoriesChecked,
+            c.prepReadyForSale
         )
         FROM CarEntity c
         JOIN c.brand b
@@ -74,7 +92,16 @@ SELECT new com.erp.autos.erp_venta_autos.domain.dto.CarDetailDTO(
     c.image,
     l.id,
     l.sede,
-    c.status
+    c.status,
+    c.soatNumber,
+    c.soatExpiryDate,
+    c.technicalReviewNumber,
+    c.technicalReviewExpiryDate,
+    c.prepCleaned,
+    c.prepPhotosReady,
+    c.prepInspected,
+    c.prepAccessoriesChecked,
+    c.prepReadyForSale
 )
 FROM CarEntity c
 JOIN c.brand b

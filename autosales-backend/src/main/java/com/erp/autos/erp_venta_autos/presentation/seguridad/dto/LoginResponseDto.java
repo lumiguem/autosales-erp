@@ -10,7 +10,8 @@ package com.erp.autos.erp_venta_autos.presentation.seguridad.dto;
 public record LoginResponseDto(
         String accessToken,
         String refreshToken,
-        Long expiresIn
+        Long expiresIn,
+        Long userId
 ) {
 }
 

@@ -4,7 +4,7 @@ spring:
     url: jdbc:mysql://localhost:3306/erp_autos?serverTimezone=America/Lima&allowPublicKeyRetrieval=true&useSSL=false
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
-    password: ${password}
+    password: Moreno@1987
     hikari:
       maximum-pool-size: 10         # Numero maximo de conexiones en el pool
       minimum-idle: 5               # Minimo de conexiones inactivas

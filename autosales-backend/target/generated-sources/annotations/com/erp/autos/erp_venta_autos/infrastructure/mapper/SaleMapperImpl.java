@@ -3,6 +3,7 @@ package com.erp.autos.erp_venta_autos.infrastructure.mapper;
 import com.erp.autos.erp_venta_autos.domain.model.Sale;
 import com.erp.autos.erp_venta_autos.infrastructure.persistence.entity.CarEntity;
 import com.erp.autos.erp_venta_autos.infrastructure.persistence.entity.CustomerEntity;
+import com.erp.autos.erp_venta_autos.infrastructure.persistence.entity.QuoteEntity;
 import com.erp.autos.erp_venta_autos.infrastructure.persistence.entity.SaleEntity;
 import com.erp.autos.erp_venta_autos.infrastructure.persistence.security.entity.UsuarioEntity;
 import java.util.ArrayList;
@@ -12,7 +13,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-12-27T20:24:37-0500",
+    date = "2026-02-21T15:26:03-0500",
     comments = "version: 1.6.3, compiler: javac, environment: Java 23.0.1 (Oracle Corporation)"
 )
 @Component
@@ -32,6 +33,7 @@ public class SaleMapperImpl implements SaleMapper {
         if ( id2 != null ) {
             sale.setUsuarioId( id2.intValue() );
         }
+        sale.setQuoteId( entityQuoteId( entity ) );
         sale.setId( entity.getId() );
         sale.setSaleDate( entity.getSaleDate() );
         sale.setTotalPrice( entity.getTotalPrice() );
@@ -50,6 +52,7 @@ public class SaleMapperImpl implements SaleMapper {
         saleEntity.car( saleToCarEntity( model ) );
         saleEntity.customer( saleToCustomerEntity( model ) );
         saleEntity.usuario( saleToUsuarioEntity( model ) );
+        saleEntity.quote( saleToQuoteEntity( model ) );
         saleEntity.id( model.getId() );
         saleEntity.saleDate( model.getSaleDate() );
         saleEntity.totalPrice( model.getTotalPrice() );
@@ -109,6 +112,14 @@ public class SaleMapperImpl implements SaleMapper {
         return usuario.getId();
     }
 
+    private Long entityQuoteId(SaleEntity saleEntity) {
+        QuoteEntity quote = saleEntity.getQuote();
+        if ( quote == null ) {
+            return null;
+        }
+        return quote.getId();
+    }
+
     protected CarEntity saleToCarEntity(Sale sale) {
         if ( sale == null ) {
             return null;
@@ -145,5 +156,17 @@ public class SaleMapperImpl implements SaleMapper {
         }
 
         return usuarioEntity.build();
+    }
+
+    protected QuoteEntity saleToQuoteEntity(Sale sale) {
+        if ( sale == null ) {
+            return null;
+        }
+
+        QuoteEntity.QuoteEntityBuilder quoteEntity = QuoteEntity.builder();
+
+        quoteEntity.id( sale.getQuoteId() );
+
+        return quoteEntity.build();
     }
 }

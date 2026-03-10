@@ -1,6 +1,5 @@
 package com.erp.autos.erp_venta_autos.application.service;
 
-
 import com.erp.autos.erp_venta_autos.domain.dto.SaleCreateDTO;
 import com.erp.autos.erp_venta_autos.domain.dto.SaleDetailDTO;
 import com.erp.autos.erp_venta_autos.domain.enums.CarStatus;
@@ -14,17 +13,15 @@ import com.erp.autos.erp_venta_autos.domain.service.SaleService;
 import com.erp.autos.erp_venta_autos.infrastructure.mapper.SaleMapper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
@@ -49,31 +46,35 @@ public class SaleServiceImpl implements SaleService {
     @Transactional
     @Override
     public Sale createSale(SaleCreateDTO dto) {
-
-        // 1️⃣ Obtener vehículo
-        Car car = carRepository.findById(dto.getCarId())
-                .orElseThrow(() -> new RuntimeException("Vehículo no encontrado"));
-
-        // 2️⃣ Validar estado
-        if (car.getStatus() != CarStatus.DISPONIBLE) {
-            throw new RuntimeException("El vehículo no está disponible");
+        if (dto.getQuoteId() != null && saleRepository.existsByQuoteId(dto.getQuoteId())) {
+            throw new IllegalStateException("La cotizacion ya tiene una venta asociada");
         }
 
-        // 3️⃣ Obtener cliente
-        Customer customer = customerRepository.findById(dto.getCustomerId())
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+        // Obtener vehiculo
+        Car car = carRepository.findById(dto.getCarId())
+                .orElseThrow(() -> new NoSuchElementException("Vehiculo no encontrado"));
 
-        // 4️⃣ Crear venta
+        // Validar estado
+        if (car.getStatus() != CarStatus.DISPONIBLE) {
+            throw new IllegalStateException("El vehiculo no esta disponible");
+        }
+
+        // Obtener cliente
+        Customer customer = customerRepository.findById(dto.getCustomerId())
+                .orElseThrow(() -> new NoSuchElementException("Cliente no encontrado"));
+
+        // Crear venta
         Sale sale = new Sale();
-        sale.setSaleDate(LocalDateTime.now());
+        sale.setSaleDate(dto.getSaleDate() != null ? dto.getSaleDate() : LocalDateTime.now());
         sale.setTotalPrice(dto.getTotalPrice());
+        sale.setQuoteId(dto.getQuoteId());
         sale.setCarId(car.getId());
         sale.setCustomerId(customer.getId());
         sale.setUsuarioId(dto.getUsuarioId());
 
         saleRepository.save(sale);
 
-        // 5️⃣ 🔥 CAMBIAR ESTADO DEL VEHÍCULO
+        // Cambiar estado del vehiculo
         car.setStatus(CarStatus.VENDIDO);
         carRepository.save(car);
 
@@ -87,7 +88,7 @@ public class SaleServiceImpl implements SaleService {
                     sale.setId(id);
                     return saleRepository.save(sale);
                 })
-                .orElseThrow(() -> new RuntimeException("Sale not found with id " + id));
+                .orElseThrow(() -> new NoSuchElementException("Sale not found with id " + id));
     }
 
     @Override
@@ -123,4 +124,3 @@ public class SaleServiceImpl implements SaleService {
     }
 
 }
-

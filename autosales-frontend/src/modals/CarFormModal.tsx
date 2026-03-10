@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Pencil, X, Save, ImageIcon } from 'lucide-react';
+import { Plus, Pencil, X, Save, Upload } from 'lucide-react';
 import { CarStatus, type Car } from '../types';
 import {brandService} from "../services/brandService.ts";
 import {locationService} from "../services/locationService.ts";
 import { formatEnumLabel } from '../utils/formatters';
+import { uploadImageToCloudinary } from "../services/cloudinaryService";
 
 interface CarFormModalProps {
     isOpen: boolean;
@@ -15,6 +16,11 @@ interface CarFormModalProps {
 
 export const CarFormModal: React.FC<CarFormModalProps> = ({ isOpen, onClose, onSubmit, initialData, mode }) => {
     const [formData, setFormData] = useState<Partial<Car>>(initialData);
+    const [isUploadingImage, setIsUploadingImage] = useState(false);
+    const [imageUploadError, setImageUploadError] = useState<string | null>(null);
+    const [uploadedImageName, setUploadedImageName] = useState("");
+    const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
+    const [isDragOver, setIsDragOver] = useState(false);
 
     const [brands, setBrands] = useState<any[]>([]);
     const [locations, setLocations] = useState<any[]>([]);
@@ -52,33 +58,107 @@ export const CarFormModal: React.FC<CarFormModalProps> = ({ isOpen, onClose, onS
                 status: CarStatus.DISPONIBLE,
                 price: 0,
                 mileage: 0,
+                soatNumber: "",
+                soatExpiryDate: "",
+                technicalReviewNumber: "",
+                technicalReviewExpiryDate: ""
             });
+            setUploadedImageName("");
+            setSelectedImageFile(null);
         } else {
             setFormData(initialData);
+            const imageUrl = initialData.image || "";
+            const fileName = imageUrl ? imageUrl.split("/").pop()?.split("?")[0] ?? "" : "";
+            setUploadedImageName(fileName);
+            setSelectedImageFile(null);
         }
+        setImageUploadError(null);
+        setIsUploadingImage(false);
+        setIsDragOver(false);
     }, [initialData, isOpen, mode]);
 
 
     if (!isOpen) return null;
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (isUploadingImage) return;
 
-        // 🔒 Limpieza final del payload
-        const payload: Partial<Car> = {
-            model: formData.model,
-            year: formData.year,
-            vin: formData.vin,
-            price: formData.price,
-            color: formData.color,
-            mileage: Number(formData.mileage) || 0,
-            brandId: formData.brandId,
-            locationId: formData.locationId,
-            status: formData.status,
-            image: formData.image
-        };
+        setImageUploadError(null);
+        setIsUploadingImage(true);
 
-        onSubmit(payload, mode);
+        let imageUrl = formData.image || "";
+
+        try {
+            if (selectedImageFile) {
+                imageUrl = await uploadImageToCloudinary(selectedImageFile);
+            }
+
+            if (!imageUrl) {
+                setImageUploadError("Debes subir una foto del vehiculo.");
+                return;
+            }
+
+            // Limpieza final del payload
+            const payload: Partial<Car> = {
+                model: formData.model,
+                year: formData.year,
+                vin: formData.vin,
+                price: formData.price,
+                color: formData.color,
+                mileage: Number(formData.mileage) || 0,
+                brandId: formData.brandId,
+                locationId: formData.locationId,
+                status: formData.status,
+                image: imageUrl,
+                soatNumber: formData.soatNumber?.trim() || undefined,
+                soatExpiryDate: formData.soatExpiryDate || undefined,
+                technicalReviewNumber: formData.technicalReviewNumber?.trim() || undefined,
+                technicalReviewExpiryDate: formData.technicalReviewExpiryDate || undefined
+            };
+
+            onSubmit(payload, mode);
+        } catch (error) {
+            console.error("Error subiendo imagen a Cloudinary", error);
+            setImageUploadError("No se pudo subir la imagen a Cloudinary.");
+        } finally {
+            setIsUploadingImage(false);
+        }
+    };
+
+    const setSelectedFile = (file?: File) => {
+        if (!file) return;
+        if (!file.type.startsWith("image/")) {
+            setImageUploadError("Solo se permiten archivos de imagen.");
+            return;
+        }
+
+        setImageUploadError(null);
+        setSelectedImageFile(file);
+        setUploadedImageName(file.name);
+    };
+
+    const handleImageFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        setSelectedFile(file);
+        event.target.value = "";
+    };
+
+    const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+        event.preventDefault();
+        setIsDragOver(true);
+    };
+
+    const handleDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
+        event.preventDefault();
+        setIsDragOver(false);
+    };
+
+    const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+        event.preventDefault();
+        setIsDragOver(false);
+        const file = event.dataTransfer.files?.[0];
+        setSelectedFile(file);
     };
 
     return (
@@ -224,6 +304,48 @@ export const CarFormModal: React.FC<CarFormModalProps> = ({ isOpen, onClose, onS
                                 </select>
                             </div>
 
+                            {/* SOAT */}
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Nro. SOAT</label>
+                                <input
+                                    type="text"
+                                    value={formData.soatNumber || ""}
+                                    onChange={(e) => setFormData({ ...formData, soatNumber: e.target.value })}
+                                    className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                                    placeholder="Opcional"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Vencimiento SOAT</label>
+                                <input
+                                    type="date"
+                                    value={formData.soatExpiryDate || ""}
+                                    onChange={(e) => setFormData({ ...formData, soatExpiryDate: e.target.value })}
+                                    className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                                />
+                            </div>
+
+                            {/* Revision tecnica */}
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Nro. Revision Tecnica</label>
+                                <input
+                                    type="text"
+                                    value={formData.technicalReviewNumber || ""}
+                                    onChange={(e) => setFormData({ ...formData, technicalReviewNumber: e.target.value })}
+                                    className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                                    placeholder="Opcional"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Vencimiento Revision Tecnica</label>
+                                <input
+                                    type="date"
+                                    value={formData.technicalReviewExpiryDate || ""}
+                                    onChange={(e) => setFormData({ ...formData, technicalReviewExpiryDate: e.target.value })}
+                                    className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                                />
+                            </div>
+
                         </div>
 
                         {/* Image & Status */}
@@ -231,30 +353,44 @@ export const CarFormModal: React.FC<CarFormModalProps> = ({ isOpen, onClose, onS
 
                             {/* Image */}
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-1">URL de Imagen</label>
-                                <div className="flex gap-2">
+                                <label className="block text-sm font-medium text-slate-700 mb-2">Foto del vehiculo</label>
+                                <label className="group block cursor-pointer">
                                     <input
-                                        type="url"
-                                        required
-                                        value={formData.image || ''}
-                                        onChange={(e) =>
-                                            setFormData({ ...formData, image: e.target.value })
-                                        }
-                                        className="flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"
-                                        placeholder="https://..."
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={handleImageFileChange}
+                                        className="hidden"
                                     />
-                                    <div className="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center border border-slate-200 overflow-hidden">
-                                        {formData.image ? (
-                                            <img
-                                                src={formData.image}
-                                                className="w-full h-full object-cover"
-                                                alt="Preview"
-                                            />
-                                        ) : (
-                                            <ImageIcon size={20} className="text-slate-400" />
-                                        )}
+                                    <div
+                                        onDragOver={handleDragOver}
+                                        onDragLeave={handleDragLeave}
+                                        onDrop={handleDrop}
+                                        className={`rounded-xl border border-dashed px-4 py-5 transition ${
+                                            isDragOver
+                                                ? "border-blue-500 bg-blue-50"
+                                                : "border-slate-300 bg-slate-50/80 group-hover:border-blue-400 group-hover:bg-blue-50/50"
+                                        }`}
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <div className="h-10 w-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center">
+                                                <Upload size={18} className="text-blue-600" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-semibold text-slate-800">Subir imagen</p>
+                                                <p className="text-xs text-slate-500 truncate">
+                                                    {uploadedImageName || "Haz clic o arrastra una imagen aqui (PNG, JPG, WEBP)"}
+                                                </p>
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
+                                </label>
+
+                                {isUploadingImage && (
+                                    <p className="mt-2 text-xs text-blue-600">Subiendo imagen a Cloudinary...</p>
+                                )}
+                                {imageUploadError && (
+                                    <p className="mt-2 text-xs text-rose-600">{imageUploadError}</p>
+                                )}
                             </div>
 
                             {/* Status */}
@@ -292,10 +428,15 @@ export const CarFormModal: React.FC<CarFormModalProps> = ({ isOpen, onClose, onS
                             </button>
                             <button
                                 type="submit"
+                                disabled={isUploadingImage}
                                 className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition shadow-md font-medium flex items-center"
                             >
                                 <Save size={18} className="mr-2" />
-                                {mode === 'create' ? 'Guardar Vehículo' : 'Guardar Cambios'}
+                                {isUploadingImage
+                                    ? "Subiendo imagen..."
+                                    : mode === 'create'
+                                        ? 'Guardar Vehículo'
+                                        : 'Guardar Cambios'}
                             </button>
                         </div>
                     </form>

@@ -13,4 +13,5 @@ import lombok.Data;
 public class SeguridadModel {
     private String token;
     private String refresh;
+    private Long userId;
 }

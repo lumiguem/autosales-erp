@@ -83,6 +83,7 @@ CREATE TABLE sales (
     id INT AUTO_INCREMENT PRIMARY KEY,
     sale_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     total_price DECIMAL(10,2) NOT NULL,
+    quote_id BIGINT NULL,
     car_id INT NOT NULL,
     customer_id INT NOT NULL,
     user_id INT NOT NULL,

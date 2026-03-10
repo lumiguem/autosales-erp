@@ -13,7 +13,6 @@ interface DashboardViewProps {
 export const DashboardView: React.FC<DashboardViewProps> = ({ cars, onViewInventoryWithFilter }) => {
     // Dashboard Metrics
     const totalCars = cars.length;
-    const availableCars = cars.filter(v => v.status === CarStatus.DISPONIBLE).length;
     const soldCars = cars.filter(v => v.status === CarStatus.VENDIDO).length;
     const maintenanceCars = cars.filter(v => v.status === CarStatus.MANTENIMIENTO).length;
     const inventoryValue = cars

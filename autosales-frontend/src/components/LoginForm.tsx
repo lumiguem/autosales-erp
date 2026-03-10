@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {Car, Mail, Lock, ArrowRight, Loader2, AlertCircle, User} from 'lucide-react';
+import {Car, Lock, ArrowRight, Loader2, AlertCircle, User} from 'lucide-react';
 
 interface LoginFormProps {
     onLogin: (email: string, password: string) => Promise<void>;

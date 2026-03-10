@@ -41,6 +41,11 @@ public class CustomerRepositoryImpl implements CustomerRepository {
     }
 
     @Override
+    public Optional<Customer> findByDni(String dni) {
+        return jpaCustomerRepository.findByDni(dni).map(customerMapper::toModel);
+    }
+
+    @Override
     public List<Customer> searchByName(String name) {
         List<CustomerEntity> entities = jpaCustomerRepository
                 .findByNameContainingIgnoreCaseOrLastnameContainingIgnoreCase(name, name);

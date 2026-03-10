@@ -11,6 +11,7 @@ public interface CustomerRepository {
     List<Customer> findAll();
     Page<Customer> findAll(Pageable pageable);
     Optional<Customer> findById(Integer id);
+    Optional<Customer> findByDni(String dni);
     Customer save(Customer customer);
     void deleteById(Integer id);
     List<Customer> searchByName(String name);

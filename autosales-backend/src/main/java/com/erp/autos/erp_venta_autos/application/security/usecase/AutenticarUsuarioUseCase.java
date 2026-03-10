@@ -45,6 +45,7 @@ public class AutenticarUsuarioUseCase {
         return SeguridadModel.builder()
                 .token(accessToken)
                 .refresh(refreshToken)
+                .userId(usuario.getId())
                 .build();
     }
 }

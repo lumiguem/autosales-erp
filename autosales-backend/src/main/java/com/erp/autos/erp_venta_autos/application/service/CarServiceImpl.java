@@ -56,6 +56,11 @@ public class CarServiceImpl implements CarService {
 
     @Override
     public Car createCar(Car car) {
+        car.setPrepCleaned(Boolean.TRUE.equals(car.getPrepCleaned()));
+        car.setPrepPhotosReady(Boolean.TRUE.equals(car.getPrepPhotosReady()));
+        car.setPrepInspected(Boolean.TRUE.equals(car.getPrepInspected()));
+        car.setPrepAccessoriesChecked(Boolean.TRUE.equals(car.getPrepAccessoriesChecked()));
+        car.setPrepReadyForSale(isReadyForSale(car));
         return carRepository.save(car);
     }
 
@@ -71,11 +76,27 @@ public class CarServiceImpl implements CarService {
         existing.setImage(car.getImage());
         existing.setLocationId(car.getLocationId());
         existing.setStatus(car.getStatus());
+        existing.setSoatNumber(car.getSoatNumber());
+        existing.setSoatExpiryDate(car.getSoatExpiryDate());
+        existing.setTechnicalReviewNumber(car.getTechnicalReviewNumber());
+        existing.setTechnicalReviewExpiryDate(car.getTechnicalReviewExpiryDate());
+        existing.setPrepCleaned(Boolean.TRUE.equals(car.getPrepCleaned()));
+        existing.setPrepPhotosReady(Boolean.TRUE.equals(car.getPrepPhotosReady()));
+        existing.setPrepInspected(Boolean.TRUE.equals(car.getPrepInspected()));
+        existing.setPrepAccessoriesChecked(Boolean.TRUE.equals(car.getPrepAccessoriesChecked()));
+        existing.setPrepReadyForSale(isReadyForSale(existing));
         return carRepository.save(existing);
     }
 
     @Override
     public void deleteCar(Integer id) {
         carRepository.deleteById(id);
+    }
+
+    private boolean isReadyForSale(Car car) {
+        return Boolean.TRUE.equals(car.getPrepCleaned())
+                && Boolean.TRUE.equals(car.getPrepPhotosReady())
+                && Boolean.TRUE.equals(car.getPrepInspected())
+                && Boolean.TRUE.equals(car.getPrepAccessoriesChecked());
     }
 }

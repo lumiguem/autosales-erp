@@ -21,7 +21,7 @@ import java.time.Duration;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/public/api/auth")
+@RequestMapping({"/api/auth", "/public/api/auth"})
 public class AuthController {
 
     private final JwtProperties jwtProperties;
@@ -33,7 +33,8 @@ public class AuthController {
         return ResponseEntity.ok(
                 buildLoginResponse(
                         seguridad.getToken(),
-                        seguridad.getRefresh()
+                        seguridad.getRefresh(),
+                        seguridad.getUserId()
                 )
         );
     }
@@ -44,14 +45,15 @@ public class AuthController {
         return ResponseEntity.ok(
                 buildLoginResponse(
                         seguridad.getToken(),
-                        seguridad.getRefresh()
+                        seguridad.getRefresh(),
+                        seguridad.getUserId()
                 )
         );
     }
 
-    private LoginResponseDto buildLoginResponse(String accessToken, String refreshToken) {
+    private LoginResponseDto buildLoginResponse(String accessToken, String refreshToken, Long userId) {
         long accessTtlSeconds = Duration.ofMillis(jwtProperties.getAccessTokenExpiration()).toSeconds();
-        return new LoginResponseDto(accessToken, refreshToken, accessTtlSeconds);
+        return new LoginResponseDto(accessToken, refreshToken, accessTtlSeconds, userId);
     }
 }
 

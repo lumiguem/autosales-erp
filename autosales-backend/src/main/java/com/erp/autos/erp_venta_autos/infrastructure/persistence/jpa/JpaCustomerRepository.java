@@ -10,5 +10,6 @@ import java.util.List;
 
 public interface JpaCustomerRepository extends JpaRepository<CustomerEntity, Integer> {
     List<CustomerEntity> findByNameContainingIgnoreCaseOrLastnameContainingIgnoreCase(String name, String lastname);
+    java.util.Optional<CustomerEntity> findByDni(String dni);
 
 }

@@ -20,7 +20,7 @@ export const carService = {
         return apiFetch(`/cars/paged?page=${page}&size=${size}`);
     },
 
-    getById(id: string): Promise<Car> {
+    getById(id: number | string): Promise<Car> {
         return apiFetch(`/cars/${id}`);
     },
 
@@ -35,14 +35,14 @@ export const carService = {
         });
     },
 
-    update(id: string, payload: Partial<Car>): Promise<Car> {
+    update(id: number | string, payload: Partial<Car>): Promise<Car> {
         return apiFetch(`/cars/${id}`, {
             method: "PUT",
             body: JSON.stringify(payload)
         });
     },
 
-    delete(id: string): Promise<boolean> {
+    delete(id: number | string): Promise<boolean> {
         return apiFetch(`/cars/${id}`, { method: "DELETE" });
     }
 };

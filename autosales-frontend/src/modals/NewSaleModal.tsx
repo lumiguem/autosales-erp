@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { customerService } from "../services/customerService.ts";
 import { carService } from "../services/carService.ts";
 import { saleService } from "../services/saleService.ts";
+import { authService } from "../services/authService.ts";
 import type { Customer, Car } from "../types.ts";
 import {brandService} from "../services/brandService.ts";
 
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export function NewSaleModal({ onClose, onSaved }: Props) {
+    const currentUserId = authService.getCurrentUserId();
     const [customers, setCustomers] = useState<Customer[]>([]);
     const [cars, setCars] = useState<Car[]>([]);
     const [customerId, setCustomerId] = useState<number>();
@@ -63,15 +65,19 @@ export function NewSaleModal({ onClose, onSaved }: Props) {
 
     const saveSale = async () => {
         if (!customerId || !carId) return;
+        if (!currentUserId) {
+            alert("No se pudo identificar el usuario autenticado.");
+            return;
+        }
 
         setSaving(true);
         try {
             await saleService.create({
-                saleDate: new Date().toISOString(), // 🔥 OBLIGATORIO
+                saleDate: new Date().toISOString(),
                 totalPrice: price,
                 carId,
                 customerId,
-                usuarioId: 1 // ⚠️ usa el ID real del usuario logueado
+                usuarioId: currentUserId
             });
 
             onSaved();
@@ -88,12 +94,15 @@ export function NewSaleModal({ onClose, onSaved }: Props) {
 
                 {/* Header */}
                 <div className="flex justify-between items-center px-6 py-4 border-b">
-                    <h3 className="text-lg font-bold">Nueva Venta</h3>
+                    <h3 className="text-lg font-bold">Venta directa</h3>
                     <button onClick={onClose}><X /></button>
                 </div>
 
                 {/* Body */}
                 <div className="p-6 space-y-4">
+                    <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                        Este flujo es para ventas sin cotizacion previa.
+                    </div>
 
                     {/* Cliente */}
                     <div className="relative">
@@ -206,10 +215,12 @@ export function NewSaleModal({ onClose, onSaved }: Props) {
                         onClick={saveSale}
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg"
                     >
-                        Guardar Venta
+                        Registrar venta directa
                     </button>
                 </div>
             </div>
         </div>
     );
 }
+
+

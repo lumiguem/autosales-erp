@@ -14,6 +14,7 @@ public interface SaleRepository {
     List<Sale> findAll();
     Optional<Sale> findById(Integer id);
     Sale save(Sale sale);
+    boolean existsByQuoteId(Long quoteId);
     void deleteById(Integer id);
     Page<SaleDetailDTO> findAllSaleDetailsFiltered(
             Integer customerId,

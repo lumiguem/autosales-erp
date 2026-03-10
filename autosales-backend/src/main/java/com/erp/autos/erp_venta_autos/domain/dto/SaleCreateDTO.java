@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 public class SaleCreateDTO {
     private LocalDateTime saleDate;
     private BigDecimal totalPrice;
+    private Long quoteId;
     private Integer carId;
     private Integer customerId;
     private Integer usuarioId;

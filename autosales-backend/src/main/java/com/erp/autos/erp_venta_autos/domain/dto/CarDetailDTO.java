@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Data
 @Builder
@@ -24,4 +25,13 @@ public class CarDetailDTO {
     private Integer locationId;
     private String sede;
     private CarStatus status;
+    private String soatNumber;
+    private LocalDate soatExpiryDate;
+    private String technicalReviewNumber;
+    private LocalDate technicalReviewExpiryDate;
+    private Boolean prepCleaned;
+    private Boolean prepPhotosReady;
+    private Boolean prepInspected;
+    private Boolean prepAccessoriesChecked;
+    private Boolean prepReadyForSale;
 }

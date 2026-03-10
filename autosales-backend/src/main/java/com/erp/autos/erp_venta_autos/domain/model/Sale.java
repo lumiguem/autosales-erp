@@ -9,6 +9,7 @@ public class Sale {
     private Integer id;
     private LocalDateTime saleDate;
     private BigDecimal totalPrice;
+    private Long quoteId;
 
     private Integer carId;       // Solo ID, no el objeto Car
     private Integer customerId;  // Solo ID, no el objeto Customer

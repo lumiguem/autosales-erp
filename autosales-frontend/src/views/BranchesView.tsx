@@ -11,7 +11,7 @@ interface BranchesViewProps {
 export const BranchesView: React.FC<BranchesViewProps> = ({ locations, cars, onSelectLocation }) => {
 
     const getLocationStats = (locationId: number) => {
-        const locationCars = cars.filter(c => (c.locationId === locationId) || (c.location?.id === locationId));
+        const locationCars = cars.filter(c => c.locationId === locationId);
         const totalValue = locationCars.reduce((sum, car) => sum + car.price, 0);
         return {
             count: locationCars.length,

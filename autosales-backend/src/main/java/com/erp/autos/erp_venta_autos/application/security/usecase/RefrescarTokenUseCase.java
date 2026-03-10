@@ -38,6 +38,7 @@ public class RefrescarTokenUseCase {
         return SeguridadModel.builder()
                 .token(accessToken)
                 .refresh(nuevoRefreshToken)
+                .userId(usuario.getId())
                 .build();
     }
 }

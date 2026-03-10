@@ -9,4 +9,5 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 
 public interface JpaSaleRepository extends JpaRepository<SaleEntity, Integer>, JpaSpecificationExecutor<SaleEntity> {
+    boolean existsByQuote_Id(Long quoteId);
 }

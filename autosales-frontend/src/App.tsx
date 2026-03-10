@@ -1,14 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Building2, Settings } from 'lucide-react';
 
-import {CarStatus, type Location, type Car, type User, type Brand, type Sale} from './types';
-import { generateSalesPitch } from './services/geminiService.ts';
+import {CarStatus, type Car, type User, type Sale} from './types';
 import { authService } from './services/authService';
 
 // Services reales
-import { brandService } from './services/brandService.ts';
 import { carService } from './services/carService';
-import { locationService } from './services/locationService';
 import { saleService } from "./services/saleService";
 
 // Components
@@ -20,14 +17,13 @@ import { Header } from './components/Header';
 import { DashboardView } from './views/DashboardView';
 import { InventoryView } from './views/InventoryView';
 import { SalesView } from "./views/SalesView";
+import { LeadsView } from "./views/LeadsView";
+import { LeadDetailView } from "./views/LeadDetailView";
 
 
 // Modals
 import { CarFormModal } from './modals/CarFormModal';
 import { TransferModal } from './modals/TransferModal';
-import { AiPitchModal } from './modals/AiPitchModal';
-
-import { Chatbot } from './components/Chatbot';
 
 const EMPTY_CAR_FORM: Omit<Car, 'id'> = {
     brandId: 0,
@@ -46,49 +42,48 @@ export default function App() {
     // State: User & Nav
     const [user, setUser] = useState<User | null>(null);
     const [currentView, setCurrentView] =
-        useState<'dashboard' | 'inventory' | 'sales' | 'branches' | 'settings'>('dashboard');
+        useState<'dashboard' | 'inventory' | 'sales' | 'leads' | 'lead-detail' | 'branches' | 'settings'>('dashboard');
+    const [selectedLeadId, setSelectedLeadId] = useState<number | null>(null);
+    const [salesInitialQuoteLeadId, setSalesInitialQuoteLeadId] = useState<number | null>(null);
 
     // State: Data
     const [cars, setCars] = useState<Car[]>([]);
-    const [brands, setBrands] = useState<Brand[]>([]);
-    const [locations, setLocations] = useState<Location[]>([]);
     const [sales, setSales] = useState<Sale[]>([]);
-
-
-    // Filters
-    const [filters, setFilters] = useState({
-        locationId: null as number | null,
-        status: '' as CarStatus | '',
-        brandId: null as number | null
-    });
 
     // Selection & Modals
     const [selectedCar, setSelectedCar] = useState<Car | null>(null);
     const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
-
-    // AI
-    const [aiPitch, setAiPitch] = useState<string>('');
-    const [isAiLoading, setIsAiLoading] = useState(false);
-    const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
     // Create/Edit Modals
     const [isCarFormOpen, setIsCarFormOpen] = useState(false);
     const [formMode, setFormMode] = useState<'create' | 'edit'>('create');
     const [formData, setFormData] = useState<Partial<Car>>(EMPTY_CAR_FORM);
 
+    useEffect(() => {
+        const token = localStorage.getItem("accessToken");
+        if (!token) return;
+        const storedUserId = localStorage.getItem("userId");
+
+        setUser({
+            id: storedUserId ?? "unknown",
+            name: "usuario",
+            email: "usuario@local",
+            role: "admin",
+            token
+        });
+    }, []);
+
     // LOGIN
     const handleLogin = async (email: string, password: string) => {
         const response = await authService.login({ username: email, password });
 
         const loggedUser: User = {
-            id: 'u1',
+            id: String(response.userId ?? "unknown"),
             name: email.split('@')[0],
             email,
             role: 'admin',
             token: response.accessToken
         };
-
-        localStorage.setItem("token", response.accessToken);
 
         setUser(loggedUser);
     };
@@ -104,15 +99,11 @@ export default function App() {
 
         const loadData = async () => {
             try {
-                const [brandsRes, locationsRes, carsRes, salesRes] = await Promise.all([
-                    brandService.getAll(),
-                    locationService.getAll(),
+                const [carsRes, salesRes] = await Promise.all([
                     carService.getAll(),
                     saleService.getAll()
                 ]);
 
-                setBrands(brandsRes);
-                setLocations(locationsRes);
                 setCars(carsRes);
                 setSales(salesRes);
 
@@ -133,20 +124,6 @@ export default function App() {
     const handleTransfer = (carId: number, targetLocationId: number) => {
         setCars(prev => prev.map(v => v.id === carId ? { ...v, locationId: targetLocationId } : v));
     };
-
-    const handleGeneratePitch = async (car: Car) => {
-        setSelectedCar(car);
-        setIsAiLoading(true);
-        setIsAiModalOpen(true);
-        setAiPitch('');
-
-        const brandName = brands.find(b => b.id === car.brandId)?.name || "Marca";
-        const pitch = await generateSalesPitch(car, brandName);
-
-        setAiPitch(pitch);
-        setIsAiLoading(false);
-    };
-
 
     // --- CREATE / EDIT MODALS ---
     const openCreateModal = () => {
@@ -194,6 +171,8 @@ export default function App() {
         switch (currentView) {
             case 'dashboard': return 'Dashboard General';
             case 'inventory': return 'Inventario';
+            case 'leads': return 'Leads';
+            case 'lead-detail': return 'Detalle del Lead';
             case 'branches': return 'Gestión de Sedes';
             case 'settings': return 'Configuración';
             default: return '';
@@ -216,8 +195,7 @@ export default function App() {
                     {currentView === 'dashboard' && (
                         <DashboardView
                             cars={cars}
-                            onViewInventoryWithFilter={(locationId) => {
-                                setFilters(prev => ({ ...prev, locationId, status: '', brandId: null }));
+                            onViewInventoryWithFilter={() => {
                                 setCurrentView('inventory');
                             }}
                         />
@@ -227,21 +205,36 @@ export default function App() {
                         <SalesView
                             sales={sales}
                             cars={cars}
+                            initialQuoteLeadId={salesInitialQuoteLeadId}
+                            onQuoteLeadConsumed={() => setSalesInitialQuoteLeadId(null)}
                         />
                     )}
 
+                    {currentView === 'leads' && (
+                        <LeadsView
+                            onOpenLeadDetail={(leadId) => {
+                                setSelectedLeadId(leadId);
+                                setCurrentView('lead-detail');
+                            }}
+                        />
+                    )}
+
+                    {currentView === 'lead-detail' && selectedLeadId !== null && (
+                        <LeadDetailView
+                            leadId={selectedLeadId}
+                            onBack={() => setCurrentView('leads')}
+                            onCreateQuote={(leadId) => {
+                                setSalesInitialQuoteLeadId(leadId);
+                                setCurrentView('sales');
+                            }}
+                        />
+                    )}
 
                     {currentView === 'inventory' && (
                         <InventoryView
-                            cars={cars}
-                            brands={brands}
-                            locations={locations}
-                            filters={filters}
-                            setFilters={setFilters}
                             onOpenCreateModal={openCreateModal}
                             onOpenEditModal={openEditModal}
                             onStatusChange={handleStatusChange}
-                            onGeneratePitch={handleGeneratePitch}
                             onOpenTransferModal={openTransferModal}
                         />
                     )}
@@ -279,16 +272,6 @@ export default function App() {
                 car={selectedCar}
                 onTransfer={handleTransfer}
             />
-
-            <AiPitchModal
-                isOpen={isAiModalOpen}
-                onClose={() => setIsAiModalOpen(false)}
-                isLoading={isAiLoading}
-                pitch={aiPitch}
-            />
-
-            {/* Chatbot flotante */}
-            <Chatbot />
         </div>
     );
 }

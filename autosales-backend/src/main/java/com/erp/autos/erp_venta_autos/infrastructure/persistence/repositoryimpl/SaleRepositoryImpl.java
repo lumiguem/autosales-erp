@@ -40,6 +40,14 @@ public class SaleRepositoryImpl implements SaleRepository {
     }
 
     @Override
+    public boolean existsByQuoteId(Long quoteId) {
+        if (quoteId == null) {
+            return false;
+        }
+        return jpaSaleRepository.existsByQuote_Id(quoteId);
+    }
+
+    @Override
     public void deleteById(Integer id) {
         jpaSaleRepository.deleteById(id);
     }

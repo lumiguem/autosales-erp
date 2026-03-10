@@ -23,20 +23,24 @@ public class SaleEntity {
     @Column(name = "sale_date", nullable = false)
     private LocalDateTime saleDate;
 
- @Column(name = "total_price", nullable = false, precision = 10, scale = 2)
+    @Column(name = "total_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalPrice;
 
-    // Relación con Car
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "quote_id", unique = true)
+    private QuoteEntity quote;
+
+    // Relacion con Car
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "car_id", nullable = false)
     private CarEntity car;
 
-    // Relación con Customer
+    // Relacion con Customer
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
     private CustomerEntity customer;
 
-    // Relación con User
+    // Relacion con User
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = false)
     private UsuarioEntity usuario;

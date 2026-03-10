@@ -1,5 +1,6 @@
 package com.erp.autos.erp_venta_autos.infrastructure.persistence.repositoryimpl;
 
+import com.erp.autos.erp_venta_autos.domain.enums.LeadStatus;
 import com.erp.autos.erp_venta_autos.domain.model.Lead;
 import com.erp.autos.erp_venta_autos.domain.repository.LeadRepository;
 import com.erp.autos.erp_venta_autos.infrastructure.mapper.LeadMapper;
@@ -11,7 +12,6 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Repository
 @RequiredArgsConstructor
@@ -36,6 +36,12 @@ public class LeadRepositoryImpl implements LeadRepository {
     @Override
     public Page<Lead> findAll(Pageable pageable) {
         return jpaLeadRepository.findAll(pageable)
+                .map(leadMapper::toModel);
+    }
+
+    @Override
+    public Page<Lead> findAllFiltered(String search, LeadStatus status, String source, Pageable pageable) {
+        return jpaLeadRepository.findAllFiltered(search, status, source, pageable)
                 .map(leadMapper::toModel);
     }
 
